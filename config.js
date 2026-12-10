@@ -1,7 +1,6 @@
-// Публичная конфигурация (безопасна для клиента). Заполните после создания проекта Supabase.
-// Автоматически: `npm run config` соберёт этот файл из .env.
+// Публичная конфигурация ВЫШЕ. Ключ anon предназначен для браузера; секретные ключи сюда не добавлять.
 window.VYSHE_CONFIG = {
-  supabaseUrl: '',        // https://xxxx.supabase.co
-  supabaseAnonKey: '',    // anon public key (НЕ service_role!)
-  supportUrl: '',         // необязательно: https://t.me/ваш_бот_или_чат
+  supabaseUrl: 'https://xaxvtpeteyhfgbncuilr.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhheHZ0cGV0ZXloZmdibmN1aWxyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTM2ODgsImV4cCI6MjExMjQ2OTY4OH0.UtfR7JWSsOWvP8HIdkbsK5lAWopHNkhB6a4iz3RTWzs',
+  supportUrl: '',
 };
