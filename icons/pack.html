@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ВЫШЕ ICON PACK</title>
+<link rel="stylesheet" href="../css/app.css"><style>body{padding:24px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;margin-top:18px}.c{text-align:center;font-size:11px;color:var(--muted)}.c .ic-tile{margin:0 auto 8px}</style></head>
+<body data-theme="dark"><h1>ВЫШЕ ICON PACK</h1><p class="muted">SVG, сетка 24×24, stroke 1.9, round caps/joins. Акцентные элементы (.a) — оранжевые в активном состоянии.</p>
+<h2 style="margin-top:20px">Тёмные плитки · активное состояние</h2><div class="g" id="a"></div>
+<h2 style="margin-top:28px">Тёмные плитки · обычное состояние</h2><div class="g" id="n"></div>
+<h2 style="margin-top:28px">На светлой поверхности</h2><div class="g" id="l" style="background:#fff;color:#111;padding:16px;border-radius:20px"></div>
+<script type="module">
+import { icon, tile, ICON_NAMES } from './../js/icons.js';
+const fill=(id,fn)=>{document.getElementById(id).innerHTML=ICON_NAMES.map(n=>`<div class="c">${fn(n)}<div>${n}</div></div>`).join('')};
+fill('a',n=>tile(n,{active:true,size:56})); fill('n',n=>tile(n,{size:56}));
+fill('l',n=>`<span style="display:grid;place-items:center;height:56px;color:#111">${icon(n,{size:28,active:true})}</span>`);
+</script></body></html>

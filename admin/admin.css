@@ -1,0 +1,22 @@
+body.admin { padding: calc(var(--sat) + 12px) 16px 40px; }
+.adm { max-width: 980px; margin: 0 auto; }
+.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+.adm-tabs button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.adm-tabs button.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-size: 11.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .5px; }
+.tbl-wrap { overflow-x: auto; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.toolbar .inp { max-width: 260px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+textarea.json { min-height: 280px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.codes-out { background: var(--surface-2); border-radius: 16px; padding: 14px; margin-top: 12px; max-height: 260px; overflow: auto; }
+.codes-out div { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: 1px; padding: 2px 0; }
+.dayrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin: 10px 0; }
+.dayrow button { min-height: 44px; border-radius: 12px; background: var(--surface-2); font-weight: 700; border: 1.5px solid transparent; }
+.dayrow button.on { border-color: var(--accent); background: var(--accent-soft); }
+.dayrow button.mod::after { content: "•"; color: var(--accent); margin-left: 2px; }
