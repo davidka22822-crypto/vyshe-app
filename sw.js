@@ -1,5 +1,5 @@
 /* ВЫШЕ — service worker. Кэширует оболочку приложения; запросы к API Supabase не кэшируются. */
-const VERSION = 'vyshe-v3.0.1';
+const VERSION = 'vyshe-v3.0.2';
 const SHELL = [
   './', 'index.html', 'offline.html', 'manifest.json', 'config.js', 'css/app.css',
   'js/main.js', 'js/ui.js', 'js/icons.js', 'js/api.js', 'js/sync.js', 'js/store.js', 'js/content.js', 'js/widgets.js', 'js/achievements.js',
