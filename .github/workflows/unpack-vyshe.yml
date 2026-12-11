@@ -3,7 +3,7 @@ name: Unpack VYSHE source archive
 on:
   push:
     paths:
-      - "VYSHE_3.0.1_preview_fix.zip"
+      - "VYSHE_3_0_2_FIXED.zip"
       - ".github/workflows/unpack-vyshe.yml"
 
 permissions:
@@ -18,9 +18,9 @@ jobs:
       - name: Extract project files
         run: |
           mkdir -p /tmp/vyshe-source
-          unzip -q VYSHE_3.0.1_preview_fix.zip -d /tmp/vyshe-source
-          rsync -a --exclude='VYSHE_3.0.1_preview_fix.zip' /tmp/vyshe-source/ ./
-          rm VYSHE_3.0.1_preview_fix.zip
+          unzip -oq VYSHE_3_0_2_FIXED.zip -d /tmp/vyshe-source
+          rsync -a --exclude='VYSHE_3_0_2_FIXED.zip' /tmp/vyshe-source/ ./
+          rm VYSHE_3_0_2_FIXED.zip
       - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
@@ -30,5 +30,5 @@ jobs:
             echo "No extracted changes to commit."
             exit 0
           fi
-          git commit -m "Add VYSHE 3.0.1 source files"
+          git commit -m "Deploy VYSHE 3.0.2 source files"
           git push
