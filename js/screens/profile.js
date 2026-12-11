@@ -4,7 +4,7 @@ import * as api from '../api.js';
 import { sync, pushNow, pull, deleteCloudProgress, loadAccess } from '../sync.js';
 import { state, setName, setSetting, exportData, importData, resetLocal, doneDays } from '../store.js';
 
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.0.2';
 
 export function applySettings() {
   const r = document.documentElement;
@@ -28,7 +28,7 @@ export function openHelp() {
   const q = (t, a) => h('details', null, h('summary', null, t), h('p', null, a));
   sheet(h('div', { class: 'faq' }, h('h2', null, 'Как это работает'),
     q('Нужно ли проходить дни по порядку?', 'Все 30 дней доступны сразу. Рекомендуем идти по порядку: программа строится от мышления к дисциплине, затем к деньгам и самообразованию.'),
-    q('Что значит «день завершён»?', 'День завершается, когда выполнены все три шага главной практики. Дополнительная рефлексия, заметка и итог дня — по желанию.'),
+    q('Что значит «день завершён»?', 'День состоит из четырёх этапов: теория, практика, задание и результат. Он завершается, когда выполнены все шаги практики и задания. Дополнительная рефлексия, заметка и итог дня — по желанию.'),
     q('Можно ли менять ответы?', 'Да. Ответы сохраняются автоматически, а завершённые дни можно редактировать — завершение при этом не сбрасывается.'),
     q('Что, если я пропущу несколько дней?', 'Ничего не происходит: прогресс не обнуляется, штрафов нет. Просто открой следующий невыполненный день.'),
     q('Где хранятся мои данные?', 'На устройстве и в твоём аккаунте на сервере. Без интернета ответы сохраняются на устройстве и отправляются при следующем подключении.'),
@@ -117,7 +117,7 @@ export function renderProfile(root) {
     row('help', 'Как это работает', null, openHelp),
     row('share', 'Рассказать о ВЫШЕ', null, async () => { const data = { title: 'ВЫШЕ', text: 'ВЫШЕ — 30 дней личного развития', url: location.origin + location.pathname }; if (navigator.share) { try { await navigator.share(data); } catch { /* отмена */ } } else { try { await navigator.clipboard.writeText(data.url); toast('Ссылка скопирована'); } catch { toast(data.url, { icon: 'link', ms: 5000 }); } } }),
     api.config.supportUrl ? h('a', { class: 'set-row', href: api.config.supportUrl, target: '_blank', rel: 'noopener', style: { textDecoration: 'none', color: 'inherit' } }, ic('mail', { size: 22 }), h('div', { class: 'grow' }, h('b', null, 'Поддержка')), ic('forward', { size: 18 })) : null,
-    row('info', `Версия ${APP_VERSION}`, 'Содержание программы: 2.0', () => toast(`ВЫШЕ ${APP_VERSION}`, { icon: 'info' }))));
+    row('info', `Версия ${APP_VERSION}`, 'Содержание программы: 2.1', () => toast(`ВЫШЕ ${APP_VERSION}`, { icon: 'info' }))));
   root.replaceChildren(screen);
 }
 

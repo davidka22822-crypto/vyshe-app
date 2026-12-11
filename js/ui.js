@@ -1,5 +1,14 @@
 import { icon } from './icons.js';
 
+// Защита от текста «null»/«undefined» в интерфейсе: нативные append/prepend/replaceChildren
+// превращают null в строку. Пропускаем пустые значения — как это делает h().
+for (const P of [Element.prototype, DocumentFragment.prototype]) {
+  for (const m of ['append', 'prepend', 'replaceChildren']) {
+    const orig = P[m];
+    P[m] = function (...nodes) { return orig.apply(this, nodes.filter((x) => x != null && x !== false)); };
+  }
+}
+
 /** Мини-конструктор DOM. h('div', {class:'x', onclick}, ...children) */
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -51,6 +60,8 @@ export function fmtDateFull(iso) {
   const d = new Date(iso);
   return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 }
+/** Склеивает непустые части: join(' · ', a, b) — без висящих разделителей, null и undefined */
+export const joinParts = (sep, ...parts) => parts.filter((x) => x != null && String(x).trim() !== '').join(sep);
 export const fmtNum = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(n);
 export const parseNum = (s) => {
   const n = parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.'));
@@ -113,3 +124,43 @@ export function download(filename, text, type = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+// ---- прокрутка ----
+/** Видимая область: между нижней границей липких верхних панелей и верхом нижней навигации */
+export function viewBounds() {
+  let top = 0;
+  for (const sel of ['.preview-banner', '.topbar']) { const e = document.querySelector(sel); if (e) top = Math.max(top, e.getBoundingClientRect().bottom); }
+  let bottom = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const nav = document.querySelector('.nav-in');
+  if (nav) { const r = nav.getBoundingClientRect(); if (r.width > window.innerWidth * 0.6 && r.top > 0) bottom = Math.min(bottom, r.top); }
+  return { top, bottom };
+}
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+const smoothTo = (y) => window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion() ? 'auto' : 'smooth' });
+/** Выполняет fn (меняющую раскладку) и удерживает anchor на том же месте экрана — без скачков страницы */
+export function stableScroll(anchor, fn) {
+  const t0 = anchor.getBoundingClientRect().top;
+  fn();
+  const d = anchor.getBoundingClientRect().top - t0;
+  if (Math.abs(d) > 1) window.scrollBy(0, d);
+}
+/** Показать начало элемента. Если оно уже видно — ничего не делает. */
+export function revealIn(el, { need = 220, pad = 12 } = {}) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!el.isConnected) return;
+    const { top, bottom } = viewBounds();
+    const r = el.getBoundingClientRect();
+    const want = Math.min(r.height, need);
+    if (r.top >= top + 4 && r.top + want <= bottom - 4) return;
+    smoothTo(window.scrollY + r.top - (top + pad));
+  }));
+}
+/** Поставить элемент под верхнюю панель (смена этапа) */
+export function alignTop(el, pad = 10) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!el.isConnected) return;
+    const { top } = viewBounds();
+    const d = el.getBoundingClientRect().top - (top + pad);
+    if (Math.abs(d) > 4) smoothTo(window.scrollY + d);
+  }));
+}

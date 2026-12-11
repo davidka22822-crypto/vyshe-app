@@ -398,3 +398,47 @@ a[title*="Powered by Netlify" i] {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* ===== 3.0.2: экран дня — этапы, прокрутка, полировка ===== */
+html, body, main#view, .steps, .step { overflow-anchor: none; } /* позиция управляется кодом, а не браузером */
+.step, .step-h { scroll-margin-top: calc(var(--sat) + 80px); }
+.day-prog { margin: 12px 2px 0; }
+.stagebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin: 18px 0 14px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.stab { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 2px 8px; min-height: 58px; border-radius: 16px; color: var(--muted); font-size: 12px; font-weight: 700; transition: background .2s, color .2s, transform .15s; }
+.stab:active { transform: scale(.96); }
+.stab .sn { width: 24px; height: 24px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); font-size: 12px; font-weight: 800; transition: background .2s, color .2s; }
+.stab.done { color: var(--text-2); }
+.stab.done .sn { background: var(--accent-soft); color: var(--accent); }
+.stab.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+.stab.active .sn { background: var(--accent); color: #fff; }
+.panel { animation: rise .32s var(--ease) both; }
+.p-head { margin: 4px 2px 14px; }
+.p-head .small { margin-top: 6px; }
+.lead { font-size: 17px; line-height: 1.55; margin: 0 2px 4px; color: var(--text); }
+.card .k { font-size: 11px; letter-spacing: 1.4px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.card.theory { margin: 12px 0; }
+.card.example { border-color: var(--accent-line); background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--surface); }
+.card.example .k, .card.task .k { color: var(--accent); }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.points li { position: relative; padding-left: 22px; color: var(--text-2); line-height: 1.55; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 3px; background: var(--accent); }
+.card.task { border-color: var(--accent-line); }
+.step.solo { border-color: var(--accent-line); }
+.step-h.static { cursor: default; }
+.step.ok { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.step-next { margin-top: 18px; padding-top: 4px; }
+.step-next .btn { margin-top: 8px; }
+.step-b { padding-top: 6px; }
+.checks { margin-top: 14px; display: grid; gap: 8px; }
+.chk { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.chk .ci { width: 22px; height: 22px; border-radius: 8px; border: 1.8px solid var(--grey); display: grid; place-items: center; flex: none; color: #fff; }
+.chk.on { color: var(--text); }
+.chk.on .ci { background: var(--accent); border-color: var(--accent); }
+.done-card { border-color: var(--accent-line); }
+.btn.dim { opacity: .7; }
+.day-nav { margin-top: 22px; }
+.btn:focus-visible, .stab:focus-visible, .step-h:focus-visible { outline-offset: 3px; }
+.card { margin: 14px 0; }
+.bar { height: 7px; }
+@media (max-width: 380px) { .stab { font-size: 11px; } .day-hero h1 { font-size: 24px; } }

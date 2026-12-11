@@ -14,7 +14,7 @@ function shell(...kids) {
 }
 const errBox = () => h('div', { class: 'err', role: 'alert', hidden: true });
 function showErr(box, msg) { box.hidden = !msg; box.textContent = ''; if (msg) box.append(ic('info', { size: 18, active: true }), h('span', null, msg)); }
-function busy(btn, on, label) { btn.disabled = on; btn.replaceChildren(on ? h('span', { class: 'spinner' }) : label); }
+function busy(btn, on, label) { btn.disabled = on; btn.replaceChildren(on ? h('span', { class: 'spinner' }) : (label ?? '')); }
 
 /** start: 'code' | 'signin' | 'reset' | 'blocked' | 'config' */
 export function renderAuth(root, { start = 'code', onDone, onSignedOut }) {

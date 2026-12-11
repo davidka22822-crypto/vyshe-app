@@ -1,4 +1,4 @@
-import { h, ic, sheet, toast, html, fmtDate } from './ui.js';
+import { h, ic, sheet, toast, html, fmtDate, joinParts } from './ui.js';
 import { icon, tile, logoMark } from './icons.js';
 import * as api from './api.js';
 import { loadProgram } from './content.js';
@@ -54,7 +54,7 @@ function openNotifications() {
   const s = sheet(h('div', null, h('h2', null, 'Уведомления'), h('p', { class: 'small muted', style: { margin: '4px 0 10px' } }, 'Достижения за реальные действия и состояние синхронизации.'),
     h('div', { class: 'ach' }, html(tile(sync.status === 'ok' ? 'checkCircle' : sync.status === 'offline' ? 'offline' : 'refresh', { size: 42, active: sync.status === 'ok' })), h('div', { class: 'grow' }, h('b', null, sync.status === 'ok' ? 'Прогресс сохранён на сервере' : sync.status === 'offline' ? 'Нет сети' : sync.status === 'error' ? 'Ошибка синхронизации' : sync.status === 'off' ? 'Сервер не подключён' : 'Ожидает синхронизации'),
       h('div', { class: 'xs muted' }, sync.status === 'ok' && state.lastSync ? fmtDate(state.lastSync) : sync.status === 'offline' ? 'Данные хранятся на устройстве и отправятся позже' : sync.error || ''))),
-    list.length ? list.map((a) => h('div', { class: 'ach' }, html(tile(a.icon, { size: 42, active: true })), h('div', { class: 'grow' }, h('b', null, a.title), h('div', { class: 'xs muted' }, `${a.desc} · ${fmtDate(state.achAt[a.id])}`)))) : h('p', { class: 'small muted', style: { padding: '12px 0' } }, 'Достижений пока нет — первое появится после завершённого дня.')));
+    list.length ? list.map((a) => h('div', { class: 'ach' }, html(tile(a.icon, { size: 42, active: true })), h('div', { class: 'grow' }, h('b', null, a.title), h('div', { class: 'xs muted' }, joinParts(' · ', a.desc, fmtDate(state.achAt[a.id])))))) : h('p', { class: 'small muted', style: { padding: '12px 0' } }, 'Достижений пока нет — первое появится после завершённого дня.')));
   markAchSeen(list.map((a) => a.id));
   updBell();
   return s;

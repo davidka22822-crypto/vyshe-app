@@ -1,4 +1,4 @@
-import { h, ic, ring, bar, fmtDate, plural, dateKey } from '../ui.js';
+import { h, ic, ring, bar, fmtDate, joinParts, plural, dateKey } from '../ui.js';
 import { tile } from '../icons.js';
 import { html } from '../ui.js';
 import { state, doneDays, nextDay, stepsOkCount, isDone, hasEntry } from '../store.js';
@@ -40,7 +40,7 @@ export function renderHome(root) {
       h('div', { class: 'row between' }, h('div', { class: 'eyebrow' }, 'Следующий шаг'), h('span', { class: 'pill' }, ic('timer', { size: 14 }), d.estimated_time)),
       h('h2', { style: { marginTop: '8px', fontSize: '22px' } }, `День ${n}. ${d.title}`),
       h('p', { class: 'small muted', style: { marginTop: '6px' } }, d.intro.length > 120 ? d.intro.slice(0, 117).replace(/\s+\S*$/, '') + '…' : d.intro),
-      started ? h('div', { style: { marginTop: '12px' } }, bar((okc / 3) * 100), h('div', { class: 'xs muted', style: { marginTop: '6px' } }, `Выполнено шагов: ${okc} из 3`)) : null,
+      started ? h('div', { style: { marginTop: '12px' } }, bar((okc / d.steps.length) * 100), h('div', { class: 'xs muted', style: { marginTop: '6px' } }, `Выполнено шагов: ${okc} из ${d.steps.length}`)) : null,
       h('a', { class: 'btn', href: `#/day/${n}` }, started ? 'Продолжить' : done.length ? 'Открыть день' : 'Начать', ic('arrowRight', { size: 20 }))));
   }
 
@@ -68,7 +68,7 @@ export function renderHome(root) {
   const ach = earned().slice(0, 3);
   screen.append(h('div', { class: 'section-title' }, h('h2', null, 'Последние достижения')));
   screen.append(h('div', { class: 'card', style: { margin: 0, paddingTop: '6px', paddingBottom: '6px' } },
-    ach.length ? ach.map((a) => h('div', { class: 'ach' }, html(tile(a.icon, { size: 42, active: true })), h('div', { class: 'grow' }, h('b', null, a.title), h('div', { class: 'xs muted' }, `${a.desc} · ${fmtDate(state.achAt[a.id])}`))))
+    ach.length ? ach.map((a) => h('div', { class: 'ach' }, html(tile(a.icon, { size: 42, active: true })), h('div', { class: 'grow' }, h('b', null, a.title), h('div', { class: 'xs muted' }, joinParts(' · ', a.desc, fmtDate(state.achAt[a.id]))))))
       : h('div', { class: 'small muted', style: { padding: '12px 0' } }, 'Достижения появляются за реальные действия. Первое — после завершения первого дня.')));
 
   root.replaceChildren(screen);

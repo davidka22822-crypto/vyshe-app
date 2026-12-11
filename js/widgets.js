@@ -31,8 +31,10 @@ function optionsOf(spec, ctx) {
   return [];
 }
 
-const label = (spec) => (spec.label ? h('div', { class: 'q' }, spec.label) : null);
-const hint = (spec) => (spec.hint ? h('div', { class: 'hint' }, spec.hint) : null);
+// Пустое место — пустой фрагмент, а не null: нативный append(null) выводит в DOM текст «null».
+const nothing = () => document.createDocumentFragment();
+const label = (spec) => (spec.label ? h('div', { class: 'q' }, spec.label) : nothing());
+const hint = (spec) => (spec.hint ? h('div', { class: 'hint' }, spec.hint) : nothing());
 const emptyNote = (t) => h('div', { class: 'hint' }, t);
 
 const W = {};
