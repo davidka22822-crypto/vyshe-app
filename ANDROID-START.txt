@@ -1,0 +1,23 @@
+ВЫШЕ — подготовка Android APK
+
+В этой папке подготовлен проект для упаковки существующего приложения в Android через Capacitor.
+Исходная веб-версия сохранена. Папка www создаётся автоматически командой npm run build.
+
+Что потребуется на компьютере:
+1. Node.js LTS.
+2. Android Studio.
+3. Android SDK (установить через Android Studio).
+
+Команды после установки Node.js:
+  npm install
+  npm run build
+  npx cap add android
+  npx cap sync android
+  npx cap open android
+
+В Android Studio дождаться окончания Gradle Sync, затем Build > Build Bundle(s) / APK(s) > Build APK(s).
+
+Важно:
+- Не публикуйте keystore и пароли подписи.
+- Перед распространением APK протестируйте вход по ключу, сохранение прогресса и синхронизацию.
+- Этот архив содержит исходники и конфигурацию; готового APK внутри пока нет.
