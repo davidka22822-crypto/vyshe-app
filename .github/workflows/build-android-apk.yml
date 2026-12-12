@@ -41,9 +41,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
 
-          ICON="$(find . -maxdepth 1 -type f -name '*.png' -print -quit)"
-          if [ -z "$ICON" ]; then
-            echo "PNG icon was not found in the repository root."
+          ICON='Логотип «ВЫШЕ» с восходящей стрелкой.png'
+          if [ ! -f "$ICON" ]; then
+            echo "Expected VYSHE logo file was not found: $ICON"
+            echo "Root PNG files:"
+            find . -maxdepth 1 -type f -name '*.png' -print
             exit 1
           fi
 
