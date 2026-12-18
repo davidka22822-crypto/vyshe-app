@@ -66,24 +66,48 @@ async function viewStats(box) {
 // ---- коды ----
 async function viewCodes(box) {
   let status = 'all';
-  const count = h('input', { class: 'inp', type: 'number', min: 1, max: 1000, value: 1, style: { maxWidth: '110px' }, 'aria-label': 'Количество' });
+  const count = h('input', { class: 'inp', type: 'number', min: 1, max: 50000, value: 1, style: { maxWidth: '110px' }, 'aria-label': 'Количество' });
   const batch = h('input', { class: 'inp', placeholder: 'Партия (название)', maxlength: 60 });
   const note = h('input', { class: 'inp', placeholder: 'Заметка (необязательно)', maxlength: 120 });
   const out = h('div'); const listBox = h('div');
+  const progress = h('div', { class: 'xs muted' });
+  const showResult = (codes, complete) => {
+    const pretty = codes.map(prettyCode);
+    const csvCell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    out.replaceChildren(
+      h('div', { class: 'small muted' }, `Готово: ${pretty.length.toLocaleString('ru-RU')} из ${Number(count.value).toLocaleString('ru-RU')} кодов.${complete ? '' : ' Генерация остановилась — скачай уже созданные коды.'}`),
+      h('div', { class: 'codes-out' }, pretty.slice(0, 30).map((c) => h('div', null, c))),
+      pretty.length > 30 ? h('div', { class: 'xs muted' }, `Показаны первые 30. Полный список — в CSV или через копирование.`) : null,
+      h('div', { class: 'toolbar' },
+        h('button', { class: 'btn sm secondary', onclick: async () => { await navigator.clipboard.writeText(pretty.join('\\n')); toast('Скопировано'); } }, ic('copy', { size: 18 }), 'Копировать все'),
+        h('button', { class: 'btn sm secondary', onclick: () => download(`vyshe-codes-${Date.now()}.csv`, '\\uFEFFcode,batch\\n' + pretty.map((code) => [csvCell(code), csvCell(batch.value || '')].join(',')).join('\\n'), 'text/csv') }, ic('download', { size: 18 }), 'Скачать CSV')
+      )
+    );
+  };
   const gen = h('button', { class: 'btn sm', onclick: async () => {
-    const n = Math.max(1, Math.min(1000, Number(count.value) || 1)); gen.disabled = true;
+    const total = Math.max(1, Math.min(50000, Number(count.value) || 1));
+    count.value = String(total);
+    const allCodes = [];
+    gen.disabled = true; count.disabled = true; progress.textContent = 'Подготовка…';
     try {
-      const codes = await api.rpc('admin_generate_codes', { p_count: n, p_batch: batch.value || null, p_note: note.value || null });
-      const pretty = codes.map(prettyCode);
-      out.replaceChildren(h('div', { class: 'codes-out' }, pretty.map((c) => h('div', null, c))),
-        h('div', { class: 'toolbar' }, h('button', { class: 'btn sm secondary', onclick: async () => { await navigator.clipboard.writeText(pretty.join('\n')); toast('Скопировано'); } }, ic('copy', { size: 18 }), 'Копировать'),
-          h('button', { class: 'btn sm secondary', onclick: () => download(`vyshe-codes-${Date.now()}.csv`, 'code,batch\n' + pretty.map((c) => `${c},${(batch.value || '').replace(/[",\n]/g, ' ')}`).join('\n'), 'text/csv') }, ic('download', { size: 18 }), 'CSV'),
-          h('span', { class: 'xs muted' }, 'Сохрани коды сразу — в списке они остаются доступными, но так удобнее выдавать.')));
-      toast(`Создано кодов: ${pretty.length}`); loadList();
-    } catch (e) { fail(e); } finally { gen.disabled = false; }
+      for (let offset = 0; offset < total; offset += 1000) {
+        const size = Math.min(1000, total - offset);
+        const codes = await api.rpc('admin_generate_codes', { p_count: size, p_batch: batch.value || null, p_note: note.value || null });
+        allCodes.push(...codes);
+        progress.textContent = `Создано ${allCodes.length.toLocaleString('ru-RU')} из ${total.toLocaleString('ru-RU')}…`;
+      }
+      showResult(allCodes, true);
+      progress.textContent = 'Генерация завершена.';
+      toast(`Создано кодов: ${allCodes.length.toLocaleString('ru-RU')}`);
+      loadList();
+    } catch (e) {
+      if (allCodes.length) showResult(allCodes, false);
+      progress.textContent = `Остановлено. Создано: ${allCodes.length.toLocaleString('ru-RU')}.`;
+      fail(e);
+    } finally { gen.disabled = false; count.disabled = false; }
   } }, ic('plus', { size: 18 }), 'Сгенерировать');
-  box.append(h('div', { class: 'card' }, h('h3', null, 'Новые коды'), h('div', { class: 'small muted' }, 'Один код активируется один раз. Для партии укажи количество и название.'),
-    h('div', { class: 'toolbar' }, count, batch, note, gen), out));
+  box.append(h('div', { class: 'card' }, h('h3', null, 'Новые коды'), h('div', { class: 'small muted' }, 'Можно создать до 50 000 кодов за запуск. Они создаются частями по 1 000, чтобы не перегружать сервер. Один код активируется один раз.'),
+    h('div', { class: 'toolbar' }, count, batch, note, gen), progress, out));
   const filter = h('div', { class: 'seg', style: { maxWidth: '420px' } }, [['all', 'Все'], ['free', 'Свободные'], ['used', 'Активные'], ['revoked', 'Отозванные']].map(([v, t]) => h('button', { class: v === status ? 'on' : '', onclick: (e) => { status = v; filter.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.currentTarget)); loadList(); } }, t)));
   box.append(h('div', { class: 'card' }, h('h3', null, 'Коды'), h('div', { class: 'toolbar' }, filter), listBox));
   async function loadList() {
