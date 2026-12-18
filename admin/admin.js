@@ -79,8 +79,8 @@ async function viewCodes(box) {
       h('div', { class: 'codes-out' }, pretty.slice(0, 30).map((c) => h('div', null, c))),
       pretty.length > 30 ? h('div', { class: 'xs muted' }, `Показаны первые 30. Полный список — в CSV или через копирование.`) : null,
       h('div', { class: 'toolbar' },
-        h('button', { class: 'btn sm secondary', onclick: async () => { await navigator.clipboard.writeText(pretty.join('\\n')); toast('Скопировано'); } }, ic('copy', { size: 18 }), 'Копировать все'),
-        h('button', { class: 'btn sm secondary', onclick: () => download(`vyshe-codes-${Date.now()}.csv`, '\\uFEFFcode,batch\\n' + pretty.map((code) => [csvCell(code), csvCell(batch.value || '')].join(',')).join('\\n'), 'text/csv') }, ic('download', { size: 18 }), 'Скачать CSV')
+        h('button', { class: 'btn sm secondary', onclick: async () => { await navigator.clipboard.writeText(pretty.join('\n')); toast('Скопировано'); } }, ic('copy', { size: 18 }), 'Копировать все'),
+        h('button', { class: 'btn sm secondary', onclick: () => download(`vyshe-codes-${Date.now()}.csv`, '\uFEFFcode,batch\n' + pretty.map((code) => [csvCell(code), csvCell(batch.value || '')].join(',')).join('\n'), 'text/csv') }, ic('download', { size: 18 }), 'Скачать CSV')
       )
     );
   };
