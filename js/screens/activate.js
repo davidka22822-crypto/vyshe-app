@@ -55,6 +55,7 @@ export function renderAuth(root, { start = 'code', onDone, onSignedOut }) {
     return shell(
       h('p', { class: 'muted', style: { marginBottom: '22px' } }, 'Персональная программа на 30 дней: мышление, самодисциплина, финансовая грамотность и самообразование. Введи код доступа, который ты получил(а) после оплаты.'),
       form,
+      h('a', { class: 'btn', href: 'https://vyshe-checkout.vyshe.workers.dev/buy', style: { display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', marginTop: '12px' } }, 'Купить доступ — 190 ₽'),
       signedIn
         ? h('button', { class: 'btn ghost', onclick: async () => { await api.auth.signOut(); onSignedOut?.(); go('code'); } }, 'Выйти из аккаунта')
         : h('button', { class: 'btn ghost', onclick: () => go('signin') }, 'У меня уже есть аккаунт'));
