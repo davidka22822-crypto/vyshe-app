@@ -44,7 +44,6 @@ jobs:
           ICON='Логотип «ВЫШЕ» с восходящей стрелкой.png'
           if [ ! -f "$ICON" ]; then
             echo "Expected VYSHE logo file was not found: $ICON"
-            echo "Root PNG files:"
             find . -maxdepth 1 -type f -name '*.png' -print
             exit 1
           fi
@@ -52,14 +51,19 @@ jobs:
           RES="android/app/src/main/res"
           mkdir -p "$RES/mipmap-mdpi" "$RES/mipmap-hdpi" "$RES/mipmap-xhdpi" "$RES/mipmap-xxhdpi" "$RES/mipmap-xxxhdpi" "$RES/mipmap-anydpi-v26"
 
+          # Generate both legacy launcher icons and adaptive-icon foregrounds
+          # at every density so Android can resolve resources on all devices.
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"
             size="${spec##*:}"
-            convert "$ICON" -background black -gravity center -resize "${size}x${size}" -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
-            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
-          done
+            dir="$RES/mipmap-$density"
 
-          convert "$ICON" -background black -gravity center -resize "432x432" -extent "432x432" "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+            convert "$ICON" -alpha remove -alpha off -background black -gravity center -resize "${size}x${size}" -extent "${size}x${size}" "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+
+            foreground_size=$((size * 3))
+            convert "$ICON" -resize "${foreground_size}x${foreground_size}" -gravity center -background none -extent "${foreground_size}x${foreground_size}" "$dir/ic_launcher_foreground.png"
+          done
 
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
@@ -70,6 +74,9 @@ jobs:
           XML
 
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          # Explicitly point the generated Android manifest at our launcher resources.
+          sed -i 's/android:icon="@mipmap\/ic_launcher"/android:icon="@mipmap\/ic_launcher"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
         working-directory: android
